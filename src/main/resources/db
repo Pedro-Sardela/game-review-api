@@ -1,0 +1,69 @@
+drop table users;
+drop table users_roles;
+drop table games;
+drop table library_entries;
+drop table reviews;
+drop table comments;
+
+
+-- Tabela de usuários
+CREATE TABLE users (
+    id uuid PRIMARY KEY,
+    name VARCHAR(255) NOT NULL,
+    email VARCHAR(255) UNIQUE NOT NULL,
+    password VARCHAR(255) NOT NULL,
+    bio TEXT,
+    profile_picture_url VARCHAR(500)
+);
+
+-- Tabela de games
+CREATE TABLE games (
+    id uuid PRIMARY KEY,
+    name VARCHAR(255) NOT NULL,
+    description TEXT,
+    developer VARCHAR(255),
+    release_date DATE,
+    genre VARCHAR(100),
+    cover_image_url VARCHAR(500)
+);
+
+-- Tabela de library entries
+CREATE TABLE library_entries (
+    id uuid PRIMARY KEY,
+    user_id uuid NOT NULL REFERENCES users(id) ON DELETE CASCADE,
+    game_id uuid NOT NULL REFERENCES games(id) ON DELETE CASCADE,
+    status VARCHAR(50) NOT NULL CHECK (status IN ('jogando', 'finalizado', 'abandonei', 'quero jogar')),
+    rating INT CHECK (rating >= 1 AND rating <= 5),
+    personal_review TEXT
+);
+
+-- Tabela de reviews
+CREATE TABLE reviews (
+    id uuid PRIMARY KEY,
+    user_id uuid NOT NULL REFERENCES users(id) ON DELETE CASCADE,
+    game_id uuid NOT NULL REFERENCES games(id) ON DELETE CASCADE,
+    text TEXT NOT NULL,
+    rating INT CHECK (rating >= 1 AND rating <= 5),
+    date TIMESTAMP DEFAULT CURRENT_TIMESTAMP,
+    likes INT DEFAULT 0
+);
+
+-- Tabela de comentários
+CREATE TABLE comments (
+    id uuid PRIMARY KEY,
+    review_id uuid NOT NULL REFERENCES reviews(id) ON DELETE CASCADE,
+    user_id uuid NOT NULL REFERENCES users(id) ON DELETE CASCADE,
+    text TEXT NOT NULL,
+    date TIMESTAMP DEFAULT CURRENT_TIMESTAMP
+);
+
+-- Indexes para performance
+CREATE INDEX idx_library_user ON library_entries(user_id);
+CREATE INDEX idx_library_game ON library_entries(game_id);
+
+CREATE INDEX idx_review_user ON reviews(user_id);
+CREATE INDEX idx_review_game ON reviews(game_id);
+
+CREATE INDEX idx_comment_review ON comments(review_id);
+CREATE INDEX idx_comment_user ON comments(user_id);
+
